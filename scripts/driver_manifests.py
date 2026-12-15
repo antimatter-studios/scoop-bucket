@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Generate and validate the Scoop manifests for filesystem driver CLIs."""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+BUCKET = Path(__file__).resolve().parents[1] / "bucket"
+FILESYSTEMS = ("bcachefs", "btrfs", "erofs", "exfat", "ext4", "fat", "ntfs", "squashfs", "xfs")
+ARCHITECTURES = {"64bit": "x86_64", "arm64": "arm64"}
+
+
+def release(repo, tag=None):
+    endpoint = f"repos/{repo}/releases"
+    if tag is not None:
+        endpoint += f"/tags/{tag}"
+    # This includes stable releases even when a repository's latest release
+    # predates its first Windows build. Exclude draft and pre-release builds.
+    result = subprocess.run(
+        ["gh", "api", "--paginate", "--slurp", endpoint],
+        check=True,
+        text=True,
+        stdout=subprocess.PIPE,
+    )
+    pages = json.loads(result.stdout)
+    if tag is not None:
+        return pages[0]
+    return [
+        item for page in pages for item in page
+        if not item["draft"] and not item["prerelease"]
+    ]
+
+
+def manifest(filesystem, published):
+    if published["draft"] or published["prerelease"]:
+        raise ValueError(f"{published['tag_name']} is not a stable release")
+    match = re.fullmatch(r"v(\d+\.\d+\.\d+)", published["tag_name"])
+    if match is None:
+        return None
+    version = match[1]
+    name = f"rust-fs-{filesystem}"
+    homepage = f"https://github.com/antimatter-studios/{name}"
+    base = f"{homepage}/releases/download"
+    assets = {asset["name"]: asset for asset in published["assets"]}
+    names = {
+        architecture: f"{name}-{version}-windows-{target}.zip"
+        for architecture, target in ARCHITECTURES.items()
+    }
+    if not any(filename in assets for filename in names.values()):
+        return None
+
+    architectures = {}
+    for architecture, filename in names.items():
+        url = f"{base}/v{version}/{filename}"
+        asset = assets.get(filename)
+        if asset is None or asset.get("browser_download_url") != url or asset.get("state") != "uploaded":
+            raise ValueError(f"{name} v{version} is missing {filename}")
+        digest = asset.get("digest") or ""
+        if re.fullmatch(r"sha256:[0-9a-f]{64}", digest) is None:
+            raise ValueError(f"{filename} has no published SHA-256 digest")
+        architectures[architecture] = {"url": url, "hash": digest.removeprefix("sha256:")}
+
+    return {
+        "version": version,
+        "description": f"Command-line tools for the {filesystem.upper()} filesystem",
+        "homepage": homepage,
+        "license": "MIT OR Apache-2.0" if filesystem == "ntfs" else "MIT",
+        "architecture": architectures,
+        "bin": f"bin/fs.{filesystem}.exe",
+        "checkver": {"github": homepage},
+        "autoupdate": {
+            "architecture": {
+                architecture: {
+                    "url": f"{base}/v$version/{name}-$version-windows-{target}.zip",
+                }
+                for architecture, target in ARCHITECTURES.items()
+            },
+        },
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("check", "update"))
+    args = parser.parse_args()
+    if args.mode == "check":
+        paths = sorted(BUCKET.glob("rust-fs-*.json"))
+        if not paths:
+            raise ValueError("no filesystem driver manifests found")
+        for path in paths:
+            filesystem = path.stem.removeprefix("rust-fs-")
+            if filesystem not in FILESYSTEMS:
+                raise ValueError(f"{path.name} is not in the driver registry")
+            actual = json.loads(path.read_text(encoding="utf-8"))
+            version = actual.get("version")
+            if not isinstance(version, str) or re.fullmatch(r"\d+\.\d+\.\d+", version) is None:
+                raise ValueError(f"{path.name} has an invalid version")
+            expected = manifest(filesystem, release(f"antimatter-studios/{path.stem}", f"v{version}"))
+            if actual != expected:
+                raise ValueError(f"{path.name} differs from its release manifest")
+            print(f"{path.name} matches the template and release assets")
+        return
+
+    # Resolve all releases before writing so an API or asset failure leaves
+    # the previous set of manifests intact.
+    updates = {}
+    for filesystem in FILESYSTEMS:
+        name = f"rust-fs-{filesystem}"
+        published = release(f"antimatter-studios/{name}")
+        for item in published:
+            expected = manifest(filesystem, item)
+            if expected is not None:
+                updates[BUCKET / f"{name}.json"] = expected
+                break
+    for path, data in updates.items():
+        path.write_text(json.dumps(data, indent=4) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, KeyError, subprocess.CalledProcessError) as error:
+        sys.exit(f"driver manifests: {error}")

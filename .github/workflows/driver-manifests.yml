@@ -1,0 +1,81 @@
+name: Driver manifests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "31 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: driver-manifests-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check manifests against GitHub release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/driver_manifests.py check
+
+  install:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install EROFS with Scoop and check the version
+        shell: pwsh
+        env:
+          SCOOP: ${{ runner.temp }}\scoop
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Join-Path $env:RUNNER_TEMP 'install-scoop.ps1'
+          Invoke-WebRequest https://get.scoop.sh -OutFile $installer
+          & $installer -RunAsAdmin
+          $scoop = Join-Path $env:SCOOP 'shims\scoop.ps1'
+          & $scoop bucket add antimatter-studios $env:GITHUB_WORKSPACE
+          if ($LASTEXITCODE -ne 0) { throw 'Could not add the test bucket' }
+          & $scoop install rust-fs-erofs
+          if ($LASTEXITCODE -ne 0) { throw 'Could not install rust-fs-erofs' }
+          $version = (Get-Content bucket/rust-fs-erofs.json -Raw | ConvertFrom-Json).version
+          $cli = Join-Path $env:SCOOP 'shims\fs.erofs.exe'
+          $reported = (& $cli --version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $reported -ne "fs.erofs (rust-fs-erofs) $version") {
+            throw "Unexpected EROFS version: $reported (expected $version)"
+          }
+          Write-Host $reported
+
+  update:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read new releases and verify the resulting manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/driver_manifests.py update
+          python3 scripts/driver_manifests.py check
+      - name: Publish new manifests
+        run: |
+          git add -- 'bucket/rust-fs-*.json'
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore: driver manifests follow their GitHub releases'
+          git push

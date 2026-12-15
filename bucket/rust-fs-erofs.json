@@ -1,0 +1,30 @@
+{
+    "version": "0.7.0",
+    "description": "Command-line tools for the EROFS filesystem",
+    "homepage": "https://github.com/antimatter-studios/rust-fs-erofs",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/antimatter-studios/rust-fs-erofs/releases/download/v0.7.0/rust-fs-erofs-0.7.0-windows-x86_64.zip",
+            "hash": "7e5287a005061301feab05bad3543995210f27cef908e0b70732b531758c8e8b"
+        },
+        "arm64": {
+            "url": "https://github.com/antimatter-studios/rust-fs-erofs/releases/download/v0.7.0/rust-fs-erofs-0.7.0-windows-arm64.zip",
+            "hash": "11fe2c8b53cfcb0b3b6bb4c80aa31736eaf7e4717dc3dc558f869ab42c52b2e7"
+        }
+    },
+    "bin": "bin/fs.erofs.exe",
+    "checkver": {
+        "github": "https://github.com/antimatter-studios/rust-fs-erofs"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/antimatter-studios/rust-fs-erofs/releases/download/v$version/rust-fs-erofs-$version-windows-x86_64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/antimatter-studios/rust-fs-erofs/releases/download/v$version/rust-fs-erofs-$version-windows-arm64.zip"
+            }
+        }
+    }
+}
