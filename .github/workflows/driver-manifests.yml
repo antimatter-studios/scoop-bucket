@@ -54,7 +54,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not fetch the test revision' }
           git -C $bucket checkout --detach $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { throw 'Could not check out the test revision' }
-          & $scoop install rust-fs-erofs
+          # Scoop's automatic bucket refresh would replace this test checkout.
+          & $scoop install --no-update-scoop antimatter-studios/rust-fs-erofs
           if ($LASTEXITCODE -ne 0) { throw 'Could not install rust-fs-erofs' }
           $version = (Get-Content bucket/rust-fs-erofs.json -Raw | ConvertFrom-Json).version
           $cli = Join-Path $env:SCOOP 'shims\fs.erofs.exe'
