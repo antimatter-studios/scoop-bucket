@@ -46,8 +46,14 @@ jobs:
           Invoke-WebRequest https://get.scoop.sh -OutFile $installer
           & $installer -RunAsAdmin
           $scoop = Join-Path $env:SCOOP 'shims\scoop.ps1'
-          & $scoop bucket add antimatter-studios $env:GITHUB_WORKSPACE
+          & $scoop bucket add antimatter-studios "https://github.com/$env:GITHUB_REPOSITORY"
           if ($LASTEXITCODE -ne 0) { throw 'Could not add the test bucket' }
+          $bucket = Join-Path $env:SCOOP 'buckets\antimatter-studios'
+          # Use the exact revision under test, including the PR merge commit.
+          git -C $bucket fetch --depth 1 origin $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Could not fetch the test revision' }
+          git -C $bucket checkout --detach $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Could not check out the test revision' }
           & $scoop install rust-fs-erofs
           if ($LASTEXITCODE -ne 0) { throw 'Could not install rust-fs-erofs' }
           $version = (Get-Content bucket/rust-fs-erofs.json -Raw | ConvertFrom-Json).version
