@@ -1,0 +1,30 @@
+{
+    "version": "0.5.0",
+    "description": "Command-line tools for the SQUASHFS filesystem",
+    "homepage": "https://github.com/antimatter-studios/rust-fs-squashfs",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/antimatter-studios/rust-fs-squashfs/releases/download/v0.5.0/rust-fs-squashfs-0.5.0-windows-x86_64.zip",
+            "hash": "32ac2c126b062dce06325649af427bd5c7e8b5a6180d34e6d509dec07a3cc6be"
+        },
+        "arm64": {
+            "url": "https://github.com/antimatter-studios/rust-fs-squashfs/releases/download/v0.5.0/rust-fs-squashfs-0.5.0-windows-arm64.zip",
+            "hash": "9ed4316d5616e5ba5c67d81de1ac9bbcb3e5b2ed39c332ec3acee32e133916e9"
+        }
+    },
+    "bin": "bin/fs.squashfs.exe",
+    "checkver": {
+        "github": "https://github.com/antimatter-studios/rust-fs-squashfs"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/antimatter-studios/rust-fs-squashfs/releases/download/v$version/rust-fs-squashfs-$version-windows-x86_64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/antimatter-studios/rust-fs-squashfs/releases/download/v$version/rust-fs-squashfs-$version-windows-arm64.zip"
+            }
+        }
+    }
+}
