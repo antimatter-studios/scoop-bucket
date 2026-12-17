@@ -1,12 +1,12 @@
 {
-    "version": "0.31.0",
+    "version": "0.31.1",
     "description": "KeePassXC-compatible secrets CLI (trove) + daemon (troved)",
     "homepage": "https://github.com/antimatter-studios/trove",
     "license": "MIT OR Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/antimatter-studios/trove/releases/download/v0.31.0/trove-0.31.0-windows-x86_64.zip",
-            "hash": "f42cf8da1ff984e1f7e14bac437195c7452c63363cb27fe82e1d6c0562f4aa62"
+            "url": "https://github.com/antimatter-studios/trove/releases/download/v0.31.1/trove-0.31.1-windows-x86_64.zip",
+            "hash": "192e3f2e27d1ec045ef54d0a50cf1b63c20a645f5253086021db90391e7df76d"
         }
     },
     "bin": [
