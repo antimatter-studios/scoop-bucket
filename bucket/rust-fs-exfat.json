@@ -1,0 +1,30 @@
+{
+    "version": "0.4.0",
+    "description": "Command-line tools for the EXFAT filesystem",
+    "homepage": "https://github.com/antimatter-studios/rust-fs-exfat",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/antimatter-studios/rust-fs-exfat/releases/download/v0.4.0/rust-fs-exfat-0.4.0-windows-x86_64.zip",
+            "hash": "a51cb68be4df2e61723d6d3378f105fd68ed9bb5bc53ef87f580fbbd81f1b9ba"
+        },
+        "arm64": {
+            "url": "https://github.com/antimatter-studios/rust-fs-exfat/releases/download/v0.4.0/rust-fs-exfat-0.4.0-windows-arm64.zip",
+            "hash": "c10fce4318afe5398b90ecc2b04c0c83ea5508750956489ca2be17030a5c6505"
+        }
+    },
+    "bin": "bin/fs.exfat.exe",
+    "checkver": {
+        "github": "https://github.com/antimatter-studios/rust-fs-exfat"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/antimatter-studios/rust-fs-exfat/releases/download/v$version/rust-fs-exfat-$version-windows-x86_64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/antimatter-studios/rust-fs-exfat/releases/download/v$version/rust-fs-exfat-$version-windows-arm64.zip"
+            }
+        }
+    }
+}
