@@ -1,0 +1,30 @@
+{
+    "version": "0.9.0",
+    "description": "Command-line tool for VHDX disk images",
+    "homepage": "https://github.com/antimatter-studios/rust-img-vhdx",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/antimatter-studios/rust-img-vhdx/releases/download/v0.9.0/rust-img-vhdx-0.9.0-windows-x86_64.zip",
+            "hash": "2fb599cf11fc1c2ef3c0a163c25741eb5d4e040724314ba2a1780352984207d5"
+        },
+        "arm64": {
+            "url": "https://github.com/antimatter-studios/rust-img-vhdx/releases/download/v0.9.0/rust-img-vhdx-0.9.0-windows-arm64.zip",
+            "hash": "7bcaf5f8864a58a58505fa3ff8822d0318ef5b2462a3cb30ca35f399e674b3f0"
+        }
+    },
+    "bin": "bin/img.vhdx.exe",
+    "checkver": {
+        "github": "https://github.com/antimatter-studios/rust-img-vhdx"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/antimatter-studios/rust-img-vhdx/releases/download/v$version/rust-img-vhdx-$version-windows-x86_64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/antimatter-studios/rust-img-vhdx/releases/download/v$version/rust-img-vhdx-$version-windows-arm64.zip"
+            }
+        }
+    }
+}
