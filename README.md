@@ -14,6 +14,14 @@ This puts two native Windows binaries on your PATH:
 - `trove` — CLI client
 - `troved` — background daemon (brokers your kdbx secrets to ssh / git / gpg)
 
+The filesystem and disk image command-line tools are here too, for x86_64 and arm64, each under its repository's name:
+
+```powershell
+scoop install rust-fs-erofs     # fs.erofs
+```
+
+[`bucket/`](bucket/) lists every one. The manifests are generated from each tool's GitHub release by the [Driver manifests workflow](.github/workflows/driver-manifests.yml), which installs them all on Windows.
+
 ## Quickstart
 
 ```powershell

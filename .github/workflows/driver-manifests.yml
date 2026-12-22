@@ -28,15 +28,52 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/driver_manifests.py check
 
+  update:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.publish.outputs.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read new releases and verify the resulting manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/driver_manifests.py update
+          python3 scripts/driver_manifests.py check
+      - name: Publish new manifests
+        id: publish
+        run: |
+          git add -- 'bucket/rust-*.json'
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore: driver manifests follow their GitHub releases'
+            git push
+          fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # EVERY TOOL IN THE BUCKET, INSTALLED AS A USER WOULD, on both Windows
+  # architectures. The manifests `update` publishes are pushed with the
+  # workflow's own token, which starts no workflow, so this runs after
+  # `update` too, on the revision it left.
   install:
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
-    needs: check
-    runs-on: windows-latest
+    needs: [check, update]
+    if: ${{ !cancelled() && !failure() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    name: install (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    env:
+      REVISION: ${{ needs.update.outputs.revision || github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install EROFS with Scoop and check the version
+          ref: ${{ env.REVISION }}
+      - name: Install every tool with Scoop and check its version
         shell: pwsh
         env:
           SCOOP: ${{ runner.temp }}\scoop
@@ -50,39 +87,24 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not add the test bucket' }
           $bucket = Join-Path $env:SCOOP 'buckets\antimatter-studios'
           # Use the exact revision under test, including the PR merge commit.
-          git -C $bucket fetch --depth 1 origin $env:GITHUB_SHA
+          git -C $bucket fetch --depth 1 origin $env:REVISION
           if ($LASTEXITCODE -ne 0) { throw 'Could not fetch the test revision' }
-          git -C $bucket checkout --detach $env:GITHUB_SHA
+          git -C $bucket checkout --detach $env:REVISION
           if ($LASTEXITCODE -ne 0) { throw 'Could not check out the test revision' }
-          # Scoop's automatic bucket refresh would replace this test checkout.
-          & $scoop install --no-update-scoop antimatter-studios/rust-fs-erofs
-          if ($LASTEXITCODE -ne 0) { throw 'Could not install rust-fs-erofs' }
-          $version = (Get-Content bucket/rust-fs-erofs.json -Raw | ConvertFrom-Json).version
-          $cli = Join-Path $env:SCOOP 'shims\fs.erofs.exe'
-          $reported = (& $cli --version | Out-String).Trim()
-          if ($LASTEXITCODE -ne 0 -or $reported -ne "fs.erofs (rust-fs-erofs) $version") {
-            throw "Unexpected EROFS version: $reported (expected $version)"
+          $manifests = @(Get-ChildItem bucket/rust-*.json)
+          if ($manifests.Count -eq 0) { throw 'No driver manifest to install' }
+          foreach ($file in $manifests) {
+            $name = $file.BaseName
+            $manifest = Get-Content $file -Raw | ConvertFrom-Json
+            $tool = [IO.Path]::GetFileNameWithoutExtension($manifest.bin)
+            # Scoop's automatic bucket refresh would replace this test checkout.
+            & $scoop install --no-update-scoop "antimatter-studios/$name"
+            if ($LASTEXITCODE -ne 0) { throw "Could not install $name" }
+            $reported = (& (Join-Path $env:SCOOP "shims\$tool.exe") --version | Out-String).Trim()
+            $expected = "$tool ($name) $($manifest.version)"
+            if ($LASTEXITCODE -ne 0 -or $reported -ne $expected) {
+              throw "Unexpected version: $reported (expected $expected)"
+            }
+            Write-Host $reported
           }
-          Write-Host $reported
-
-  update:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Read new releases and verify the resulting manifests
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 scripts/driver_manifests.py update
-          python3 scripts/driver_manifests.py check
-      - name: Publish new manifests
-        run: |
-          git add -- 'bucket/rust-fs-*.json'
-          if git diff --cached --quiet; then
-            exit 0
-          fi
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore: driver manifests follow their GitHub releases'
-          git push
+          Write-Host "$($manifests.Count) tools installed"

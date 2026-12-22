@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate and validate the Scoop manifests for filesystem driver CLIs."""
+"""Generate and validate the Scoop manifests for the filesystem and disk image CLIs."""
 import argparse
 import json
 from pathlib import Path
@@ -9,6 +9,18 @@ import sys
 
 BUCKET = Path(__file__).resolve().parents[1] / "bucket"
 FILESYSTEMS = ("bcachefs", "btrfs", "erofs", "exfat", "ext4", "fat", "ntfs", "squashfs", "xfs")
+IMAGES = ("qcow2", "vhd", "vhdx", "vmdk")
+# Repository name -> the tool it installs and what the manifest calls it.
+TOOLS = {
+    **{
+        f"rust-fs-{name}": (f"fs.{name}", f"Command-line tools for the {name.upper()} filesystem")
+        for name in FILESYSTEMS
+    },
+    **{
+        f"rust-img-{name}": (f"img.{name}", f"Command-line tool for {name.upper()} disk images")
+        for name in IMAGES
+    },
+}
 ARCHITECTURES = {"64bit": "x86_64", "arm64": "arm64"}
 
 
@@ -33,14 +45,14 @@ def release(repo, tag=None):
     ]
 
 
-def manifest(filesystem, published):
+def manifest(name, published):
     if published["draft"] or published["prerelease"]:
         raise ValueError(f"{published['tag_name']} is not a stable release")
     match = re.fullmatch(r"v(\d+\.\d+\.\d+)", published["tag_name"])
     if match is None:
         return None
     version = match[1]
-    name = f"rust-fs-{filesystem}"
+    tool, description = TOOLS[name]
     homepage = f"https://github.com/antimatter-studios/{name}"
     base = f"{homepage}/releases/download"
     assets = {asset["name"]: asset for asset in published["assets"]}
@@ -64,11 +76,11 @@ def manifest(filesystem, published):
 
     return {
         "version": version,
-        "description": f"Command-line tools for the {filesystem.upper()} filesystem",
+        "description": description,
         "homepage": homepage,
-        "license": "MIT OR Apache-2.0" if filesystem == "ntfs" else "MIT",
+        "license": "MIT OR Apache-2.0" if name == "rust-fs-ntfs" else "MIT",
         "architecture": architectures,
-        "bin": f"bin/fs.{filesystem}.exe",
+        "bin": f"bin/{tool}.exe",
         "checkver": {"github": homepage},
         "autoupdate": {
             "architecture": {
@@ -86,18 +98,17 @@ def main():
     parser.add_argument("mode", choices=("check", "update"))
     args = parser.parse_args()
     if args.mode == "check":
-        paths = sorted(BUCKET.glob("rust-fs-*.json"))
+        paths = sorted(BUCKET.glob("rust-*.json"))
         if not paths:
-            raise ValueError("no filesystem driver manifests found")
+            raise ValueError("no driver manifests found")
         for path in paths:
-            filesystem = path.stem.removeprefix("rust-fs-")
-            if filesystem not in FILESYSTEMS:
+            if path.stem not in TOOLS:
                 raise ValueError(f"{path.name} is not in the driver registry")
             actual = json.loads(path.read_text(encoding="utf-8"))
             version = actual.get("version")
             if not isinstance(version, str) or re.fullmatch(r"\d+\.\d+\.\d+", version) is None:
                 raise ValueError(f"{path.name} has an invalid version")
-            expected = manifest(filesystem, release(f"antimatter-studios/{path.stem}", f"v{version}"))
+            expected = manifest(path.stem, release(f"antimatter-studios/{path.stem}", f"v{version}"))
             if actual != expected:
                 raise ValueError(f"{path.name} differs from its release manifest")
             print(f"{path.name} matches the template and release assets")
@@ -106,11 +117,10 @@ def main():
     # Resolve all releases before writing so an API or asset failure leaves
     # the previous set of manifests intact.
     updates = {}
-    for filesystem in FILESYSTEMS:
-        name = f"rust-fs-{filesystem}"
+    for name in TOOLS:
         published = release(f"antimatter-studios/{name}")
         for item in published:
-            expected = manifest(filesystem, item)
+            expected = manifest(name, item)
             if expected is not None:
                 updates[BUCKET / f"{name}.json"] = expected
                 break
