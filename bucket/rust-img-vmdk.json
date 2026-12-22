@@ -1,0 +1,30 @@
+{
+    "version": "0.8.0",
+    "description": "Command-line tool for VMDK disk images",
+    "homepage": "https://github.com/antimatter-studios/rust-img-vmdk",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/antimatter-studios/rust-img-vmdk/releases/download/v0.8.0/rust-img-vmdk-0.8.0-windows-x86_64.zip",
+            "hash": "431d04714b8a33ba137d729acca2bbc46bb947b5009ddc09eef7cfae536e05ed"
+        },
+        "arm64": {
+            "url": "https://github.com/antimatter-studios/rust-img-vmdk/releases/download/v0.8.0/rust-img-vmdk-0.8.0-windows-arm64.zip",
+            "hash": "65f69bae85b7027f1abf628a71472ac9068a57a73ddbdc77edf1eaccfa589b16"
+        }
+    },
+    "bin": "bin/img.vmdk.exe",
+    "checkver": {
+        "github": "https://github.com/antimatter-studios/rust-img-vmdk"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/antimatter-studios/rust-img-vmdk/releases/download/v$version/rust-img-vmdk-$version-windows-x86_64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/antimatter-studios/rust-img-vmdk/releases/download/v$version/rust-img-vmdk-$version-windows-arm64.zip"
+            }
+        }
+    }
+}
