@@ -1,0 +1,30 @@
+{
+    "version": "0.13.0",
+    "description": "Command-line tools for the BTRFS filesystem",
+    "homepage": "https://github.com/antimatter-studios/rust-fs-btrfs",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/antimatter-studios/rust-fs-btrfs/releases/download/v0.13.0/rust-fs-btrfs-0.13.0-windows-x86_64.zip",
+            "hash": "e6d8c732adb5ebf176fa161b48d308fa3f8e7901716b7083028c8b3d2f648b9d"
+        },
+        "arm64": {
+            "url": "https://github.com/antimatter-studios/rust-fs-btrfs/releases/download/v0.13.0/rust-fs-btrfs-0.13.0-windows-arm64.zip",
+            "hash": "0271ee2a689896e0408aba7b2ba6deaf2434c584765c4b0dd311492fbe084ced"
+        }
+    },
+    "bin": "bin/fs.btrfs.exe",
+    "checkver": {
+        "github": "https://github.com/antimatter-studios/rust-fs-btrfs"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/antimatter-studios/rust-fs-btrfs/releases/download/v$version/rust-fs-btrfs-$version-windows-x86_64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/antimatter-studios/rust-fs-btrfs/releases/download/v$version/rust-fs-btrfs-$version-windows-arm64.zip"
+            }
+        }
+    }
+}
