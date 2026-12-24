@@ -1,0 +1,30 @@
+{
+    "version": "0.10.0",
+    "description": "Command-line tools for the EXT4 filesystem",
+    "homepage": "https://github.com/antimatter-studios/rust-fs-ext4",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/antimatter-studios/rust-fs-ext4/releases/download/v0.10.0/rust-fs-ext4-0.10.0-windows-x86_64.zip",
+            "hash": "425c0995504a7a8a7a33dfa04fe3b2906b83b0aa83d9ee7f9d7db361d7e21b30"
+        },
+        "arm64": {
+            "url": "https://github.com/antimatter-studios/rust-fs-ext4/releases/download/v0.10.0/rust-fs-ext4-0.10.0-windows-arm64.zip",
+            "hash": "8eddfb0f9b68d878fb2f7a1bed2b41706d2ccfbbccf6e342ad93a1401272d0ce"
+        }
+    },
+    "bin": "bin/fs.ext4.exe",
+    "checkver": {
+        "github": "https://github.com/antimatter-studios/rust-fs-ext4"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/antimatter-studios/rust-fs-ext4/releases/download/v$version/rust-fs-ext4-$version-windows-x86_64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/antimatter-studios/rust-fs-ext4/releases/download/v$version/rust-fs-ext4-$version-windows-arm64.zip"
+            }
+        }
+    }
+}
