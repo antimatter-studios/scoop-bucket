@@ -1,0 +1,30 @@
+{
+    "version": "0.13.0",
+    "description": "Command-line tools for the NTFS filesystem",
+    "homepage": "https://github.com/antimatter-studios/rust-fs-ntfs",
+    "license": "MIT OR Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/antimatter-studios/rust-fs-ntfs/releases/download/v0.13.0/rust-fs-ntfs-0.13.0-windows-x86_64.zip",
+            "hash": "76daade66d6cc5eaa6ef84f41c0cb869332c757413217e3e340b4c3f9d584522"
+        },
+        "arm64": {
+            "url": "https://github.com/antimatter-studios/rust-fs-ntfs/releases/download/v0.13.0/rust-fs-ntfs-0.13.0-windows-arm64.zip",
+            "hash": "20111e5c46be6d1980585d97d1fa9e4d58721336c7756b1fe6731eaea24dcd22"
+        }
+    },
+    "bin": "bin/fs.ntfs.exe",
+    "checkver": {
+        "github": "https://github.com/antimatter-studios/rust-fs-ntfs"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/antimatter-studios/rust-fs-ntfs/releases/download/v$version/rust-fs-ntfs-$version-windows-x86_64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/antimatter-studios/rust-fs-ntfs/releases/download/v$version/rust-fs-ntfs-$version-windows-arm64.zip"
+            }
+        }
+    }
+}

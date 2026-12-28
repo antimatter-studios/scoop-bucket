@@ -1,0 +1,30 @@
+{
+    "version": "0.16.0",
+    "description": "Command-line tools for the XFS filesystem",
+    "homepage": "https://github.com/antimatter-studios/rust-fs-xfs",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/antimatter-studios/rust-fs-xfs/releases/download/v0.16.0/rust-fs-xfs-0.16.0-windows-x86_64.zip",
+            "hash": "838dfe95ad57c5cd99f495be7fd8b5d50755e7563c17aef45caae7bc5066c84e"
+        },
+        "arm64": {
+            "url": "https://github.com/antimatter-studios/rust-fs-xfs/releases/download/v0.16.0/rust-fs-xfs-0.16.0-windows-arm64.zip",
+            "hash": "2b99f8a09209f203fb26dcd5fe7463ad3b55d8caa79ad32dfbd830b1a10c5673"
+        }
+    },
+    "bin": "bin/fs.xfs.exe",
+    "checkver": {
+        "github": "https://github.com/antimatter-studios/rust-fs-xfs"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/antimatter-studios/rust-fs-xfs/releases/download/v$version/rust-fs-xfs-$version-windows-x86_64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/antimatter-studios/rust-fs-xfs/releases/download/v$version/rust-fs-xfs-$version-windows-arm64.zip"
+            }
+        }
+    }
+}
