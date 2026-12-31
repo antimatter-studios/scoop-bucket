@@ -21,6 +21,8 @@ TOOLS = {
         for name in IMAGES
     },
 }
+# Repositories whose release archives are named for their crate, not the repository.
+ARCHIVE_NAMES = {"rust-fs-fat": "rust-fs-fat32"}
 ARCHITECTURES = {"64bit": "x86_64", "arm64": "arm64"}
 
 
@@ -53,11 +55,12 @@ def manifest(name, published):
         return None
     version = match[1]
     tool, description = TOOLS[name]
+    archive = ARCHIVE_NAMES.get(name, name)
     homepage = f"https://github.com/antimatter-studios/{name}"
     base = f"{homepage}/releases/download"
     assets = {asset["name"]: asset for asset in published["assets"]}
     names = {
-        architecture: f"{name}-{version}-windows-{target}.zip"
+        architecture: f"{archive}-{version}-windows-{target}.zip"
         for architecture, target in ARCHITECTURES.items()
     }
     if not any(filename in assets for filename in names.values()):
@@ -85,7 +88,7 @@ def manifest(name, published):
         "autoupdate": {
             "architecture": {
                 architecture: {
-                    "url": f"{base}/v$version/{name}-$version-windows-{target}.zip",
+                    "url": f"{base}/v$version/{archive}-$version-windows-{target}.zip",
                 }
                 for architecture, target in ARCHITECTURES.items()
             },
