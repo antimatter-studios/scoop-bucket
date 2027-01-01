@@ -1,16 +1,16 @@
 {
-    "version": "0.9.1",
+    "version": "0.10.0",
     "description": "Command-line tool for VHD disk images",
     "homepage": "https://github.com/antimatter-studios/rust-img-vhd",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/antimatter-studios/rust-img-vhd/releases/download/v0.9.1/rust-img-vhd-0.9.1-windows-x86_64.zip",
-            "hash": "9a8dc4b8b77361e1808f0a64a8c2170ba91b0542bf27c949658912c9f5b2c3f5"
+            "url": "https://github.com/antimatter-studios/rust-img-vhd/releases/download/v0.10.0/rust-img-vhd-0.10.0-windows-x86_64.zip",
+            "hash": "842d935824bf171200b37eae74003912f78ce729b419b17a2925c6e64ad968ed"
         },
         "arm64": {
-            "url": "https://github.com/antimatter-studios/rust-img-vhd/releases/download/v0.9.1/rust-img-vhd-0.9.1-windows-arm64.zip",
-            "hash": "d5d671b7e85ff6bd794b0d95c3b2779a63a203c328ab3e6daf1048ba6b3c9199"
+            "url": "https://github.com/antimatter-studios/rust-img-vhd/releases/download/v0.10.0/rust-img-vhd-0.10.0-windows-arm64.zip",
+            "hash": "63d75d353d00b06ca6138ed059f2540cdb2df54c8c91360abb4ee19ed472d1d0"
         }
     },
     "bin": "bin/img.vhd.exe",
