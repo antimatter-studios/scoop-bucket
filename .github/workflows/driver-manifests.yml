@@ -101,7 +101,16 @@ jobs:
             & $scoop install --no-update-scoop "antimatter-studios/$name"
             if ($LASTEXITCODE -ne 0) { throw "Could not install $name" }
             $reported = (& (Join-Path $env:SCOOP "shims\$tool.exe") --version | Out-String).Trim()
-            $expected = "$tool ($name) $($manifest.version)"
+            # --version names the crate the binary was built from, which is
+            # the release archive prefix, not necessarily the repository name.
+            $url = $manifest.architecture.'64bit'.url
+            $archive = [IO.Path]::GetFileName(([Uri]$url).AbsolutePath)
+            $suffix = "-$($manifest.version)-windows-x86_64.zip"
+            if (-not $archive.EndsWith($suffix)) {
+              throw "Unexpected manifest URL for ${name}: $url"
+            }
+            $crate = $archive.Substring(0, $archive.Length - $suffix.Length)
+            $expected = "$tool ($crate) $($manifest.version)"
             if ($LASTEXITCODE -ne 0 -or $reported -ne $expected) {
               throw "Unexpected version: $reported (expected $expected)"
             }

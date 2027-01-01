@@ -1,0 +1,30 @@
+{
+    "version": "0.2.1",
+    "description": "Command-line tools for the FAT filesystem",
+    "homepage": "https://github.com/antimatter-studios/rust-fs-fat",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/antimatter-studios/rust-fs-fat/releases/download/v0.2.1/rust-fs-fat32-0.2.1-windows-x86_64.zip",
+            "hash": "955fa5cee4846bef400d6e960e03b00ea4510e60c90e6d4cdd9569bfaa1e9e22"
+        },
+        "arm64": {
+            "url": "https://github.com/antimatter-studios/rust-fs-fat/releases/download/v0.2.1/rust-fs-fat32-0.2.1-windows-arm64.zip",
+            "hash": "8c81e74e3150675ae1720ffd51566daec10aeaa83ab30b3d145f1be883c14bae"
+        }
+    },
+    "bin": "bin/fs.fat.exe",
+    "checkver": {
+        "github": "https://github.com/antimatter-studios/rust-fs-fat"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/antimatter-studios/rust-fs-fat/releases/download/v$version/rust-fs-fat32-$version-windows-x86_64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/antimatter-studios/rust-fs-fat/releases/download/v$version/rust-fs-fat32-$version-windows-arm64.zip"
+            }
+        }
+    }
+}
