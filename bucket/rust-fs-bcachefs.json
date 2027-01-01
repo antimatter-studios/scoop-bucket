@@ -1,0 +1,30 @@
+{
+    "version": "0.6.0",
+    "description": "Command-line tools for the BCACHEFS filesystem",
+    "homepage": "https://github.com/antimatter-studios/rust-fs-bcachefs",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/antimatter-studios/rust-fs-bcachefs/releases/download/v0.6.0/rust-fs-bcachefs-0.6.0-windows-x86_64.zip",
+            "hash": "60f2b2905a3288250ae6c4ab25eb1a28758fa29659fd722efe985f023441a099"
+        },
+        "arm64": {
+            "url": "https://github.com/antimatter-studios/rust-fs-bcachefs/releases/download/v0.6.0/rust-fs-bcachefs-0.6.0-windows-arm64.zip",
+            "hash": "3f5c782fccd9d6c69c77c6188d01953992c75a7bcf3b0725db5b4178cabc8f3a"
+        }
+    },
+    "bin": "bin/fs.bcachefs.exe",
+    "checkver": {
+        "github": "https://github.com/antimatter-studios/rust-fs-bcachefs"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/antimatter-studios/rust-fs-bcachefs/releases/download/v$version/rust-fs-bcachefs-$version-windows-x86_64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/antimatter-studios/rust-fs-bcachefs/releases/download/v$version/rust-fs-bcachefs-$version-windows-arm64.zip"
+            }
+        }
+    }
+}
